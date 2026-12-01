@@ -148,6 +148,7 @@ app. Nota = `dominio / 10`.
 | Tabula → Charta | «Crear ficha (Charta)» e «Imprimir juntos» (motor de Charta en un marco oculto) | `tabula/js/charta-hojas.js` |
 | Charta → Fori | `charta:aFori` y `?charta=1`; también `?ficha=ID` o `?comp=…` | `Fori/src/js/05f-charta.js` |
 | Tabula → Fori | Fori lee grupos, alumnos y horario de Tabula | `Fori/src/js/36b-tabula.js` |
+| Tabula → Fori | «Mostrar en Fori» (Documentos): IndexedDB `tabula-afori` (almacén `envio`, clave `ultimo`: `{v:1, app:'tabula', ts, titulo, archivos:[{nombre, tipo, blob}]}`, PDF o imágenes) y `?tabula=docs`; una sola ficha de Charta va con `?ficha=ID` o `?comp=…` | `tabula/js/fori.js`, `Fori/src/js/05j-tabula-docs.js` |
 | Calculi → Tabula | `calc.tabula` | `Calculi/src/js/48-extras.js`, `tabula/js/calculi.js` |
 | Lectori, Barri → Calculi | Calculi lee nombres de `ar2` y `barri.v1` | `Calculi/src/js/10-datos.js` |
 
