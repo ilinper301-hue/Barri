@@ -31,4 +31,4 @@ El código fuente está en este mismo repositorio: `src/` (código), `data/` (ba
 2. `bash tests/run_all.sh` pasa las pruebas (necesita python3 con openpyxl, node y Playwright con Chromium).
 3. `python3 tools/publish.py` copia `dist/` a la raíz; GitHub Pages sirve la rama `main`.
 
-Documentación: `CONTEXT.md` (diseño y decisiones), `CODEMAP.md` (índice del código), `ESTADO.md` (trabajo en curso) y `PLAN-BARRI.md` (plan de mejoras).
+Documentación: `TRASPASO.md` (guía técnica resumida), `CONTEXT.md` (diseño y decisiones), `CODEMAP.md` (índice del código), `ESTADO.md` (trabajo en curso) y `PLAN-BARRI.md` (plan de mejoras).
