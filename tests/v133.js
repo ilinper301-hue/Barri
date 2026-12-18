@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
   await p.evaluate(() => { logErr("prueba"); go("tutor", { tab: "c" }) }); await p.waitForTimeout(150);
   await p.click('[data-act="diag"]'); await p.waitForTimeout(600);
   const t = await p.evaluate(() => document.getElementById("app").innerText);
-  ok("diagnóstico muestra versión y errores", /Versión 1\.33/.test(t) && /Últimos errores: .*prueba/.test(t) && /Espacio del sitio|Datos de Barri/.test(t));
+  ok("diagnóstico muestra versión y errores", t.includes("Versión " + await p.evaluate(() => VER)) && /Últimos errores: .*prueba/.test(t) && /Espacio del sitio|Datos de Barri/.test(t));
   await p.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { t: "nuevo" } }))); await p.waitForTimeout(100);
   ok("aviso de versión nueva", await p.evaluate(() => !!document.getElementById("updbar") && document.querySelector("#updbar button").offsetHeight >= 44));
   await b.close(); console.log(bad ? "FALLOS: " + bad : "v133.js: todo OK"); process.exit(bad ? 1 : 0);

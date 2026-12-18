@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Uso: bash tests/run_all.sh [--full]   (--full añade el fuzz táctil, ~4 min)
 # Requisitos: node + playwright global (NODE_PATH), chromium (PLAYWRIGHT_BROWSERS_PATH), python3 + openpyxl
-set -u
-ROOT=$(cd "$(dirname "$0")/.." && pwd); export ROOT DIST="$ROOT/dist" APP_URL="file://$ROOT/dist/index.html" TMPD=$(mktemp -d)
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd); export ROOT DIST="$ROOT/dist" APP_URL="http://localhost:8766/barri/index.html" TMPD=$(mktemp -d)
 export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 python3 "$ROOT/tools/build.py" || exit 1
 python3 "$ROOT/tests/make_edit_xlsx.py" "$TMPD/edit.xlsx" >/dev/null
@@ -16,8 +16,9 @@ python3 -m http.server 8766 --directory "$TMPD/srv" >/dev/null 2>&1 & python3 -m
 trap 'kill $(jobs -p) 2>/dev/null' EXIT; sleep 1
 cd "$ROOT/tests"
 run(){ echo "== $1 =="; shift; timeout 280 "$@" 2>&1 | tail -${TAILN:-12}; }
-run "lógica del motor (354 problemas, dibujo, lecciones)" node logic.js
+run "lógica del motor (363 problemas, dibujo, lecciones)" node logic.js
 run "conversor Excel->problemas (idéntico al banco)" node mkprob.js
+run "división por agrupamiento en móvil y tableta" node grouping.js
 run "navegación y destinos de la pantalla de inicio" node nav.js
 run "maquetación sin saltos de línea (4 anchos)" node layout.js
 run "animación de inicio" node splash.js

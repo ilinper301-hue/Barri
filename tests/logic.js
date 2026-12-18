@@ -21,10 +21,11 @@ for(const w of [1,2,3,4])pool(w,4).forEach(p0=>{startGame([p0]);const p=P[0];S.s
  if(p.fr){S.nd=p.fr.d;for(let i=0;i<p.fr.k;i++)S.sh[i]=true;["g1","g2"].forEach(k=>{if(p.fr[k]!==undefined)S.fill[k]=String(p.fr[k])});S.fill.t=String(p.tot);
   S.nd=p.fr.d+1;chkM();if(S.step!==1||!/partes iguales/.test(S.msg))dbad++;S.nd=p.fr.d;S.step=1}
  else{p.rows.forEach((r,ri)=>{S.db[ri]=r.s.length;r.s.forEach((x,si)=>{const v=typeof x==="object"?x.v:x;S.fill[ri+"."+si]=String(v);S.dw[ri+"."+si]=Math.max(40,(v==="?"?p.ans:v)*8)});if(r.t!==undefined)S.fill[ri+".t"]=String(r.t)});if(p.tot!==undefined)S.fill.t=String(p.tot);
-  const keep={...S.db};S.db[0]=r0=(S.db[0]||0)+1;chkM();if(S.step!==1||!/Hay que dibujar/.test(S.msg))dbad++;S.db={...keep};S.step=1;neg++}
+  if(p.grouping){S.nd=p.ans+1;chkM();if(S.step!==1)dbad++;S.nd=p.ans}
+  else {const keep={...S.db};S.db[0]=r0=(S.db[0]||0)+1;chkM();if(S.step!==1||!/Hay que dibujar/.test(S.msg))dbad++;S.db={...keep};S.step=1;neg++}}
  S.step=1;chkM();if(S.step!==2){dbad++;console.log("DRAW FAIL",p.id,S.msg)}else dok++;
  try{render()}catch(e){dbad++;console.log("render",e.message)}});
-console.log("draw ok",dok,"bad",dbad);
+console.log("draw ok",dok,"bad",dbad);if(bad||dbad||!ok||!dok)throw Error("Fallo del motor");
 // proporciones invertidas
 {const p=pool(2,4)[0];startGame([p]);S.step=1;p.rows.forEach((r,ri)=>{S.db[ri]=r.s.length;r.s.forEach((x,si)=>{const v=typeof x==="object"?x.v:x;S.fill[ri+"."+si]=String(v);S.dw[ri+"."+si]=v==="?"?60:Math.max(40,300-v*8)})});if(p.tot!==undefined)S.fill.t=String(p.tot);p.rows.forEach((r,ri)=>{if(r.t!==undefined)S.fill[ri+".t"]=String(r.t)});chkM();console.log("proporciones:",S.step===1,S.msg)}
 // vertical brace

@@ -1,7 +1,7 @@
 
 const ORIG=DATA.problems;
 // Barri: navegación, progreso, álbum y zona de adultos. El juego (4 pasos) vive en game.js
-const KEY="barri.v1",VER="1.33.0 · 18 nov 2026",DEF=()=>({name:"",stars:0,solved:{},log:[],days:[],acc:"casco",theme:"",set:{dur:15,voice:""},bank:null,bankFile:null,notes:"",ap:{},place:{},cur:"p1",profs:{},rol:"doc",pin:""});
+const KEY="barri.v1",VER="1.34.0 · 18 dic 2026",DEF=()=>({name:"",stars:0,solved:{},log:[],days:[],acc:"casco",theme:"",set:{dur:15,voice:""},bank:null,bankFile:null,notes:"",ap:{},place:{},cur:"p1",profs:{},rol:"doc",pin:""});
 let st;try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
 const theme=()=>{if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;if(st.ap&&st.ap.cb)document.documentElement.dataset.cb="1";else delete document.documentElement.dataset.cb;tcol()};
 /* v1.27: las barras del sistema (estado y navegación) toman el color del fondo de la pantalla actual */
@@ -22,7 +22,7 @@ let XMSG="",INST=null,DG="";
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST=e;if(scr==="tutor")show()});window.addEventListener("appinstalled",()=>{INST=null;if(scr==="tutor")show()});
 const WN={1:"Suma y resta",2:"Comparación",3:"Fracciones",4:"Multiplicar y dividir",5:"Retos",6:"Extremo",7:"Avanzado"},WC={1:"#0E7490",2:"#2563EB",3:"#F59E0B",4:"#7C3AED",5:"#DB2777",6:"#334155",7:"#0D9488"},WS=[1,2,3,4,5,7,6];
 const EX={7:"Problemas de 5.º y 6.º. Antes y después: busca lo que no cambia (la diferencia o el total). Fracción del resto: primero la parte gastada, después la fracción de lo que queda. Razones (3 : 2): dibuja 3 bloques iguales y 2 bloques iguales y averigua cuánto vale uno. Porcentajes: el 25 % es 1 de 4 bloques iguales y el 10 %, 1 de 10.",1:"La barra entera es el total y cada bloque es una parte. El '?' marca la parte o el total que buscas.",2:"Dos barras alineadas por la izquierda: la diferencia es lo que sobresale de la barra larga.",3:"Divide la barra en partes iguales (el denominador) y sombrea las que indica el numerador. Cada parte vale lo mismo.",4:"Bloques iguales repetidos: multiplicar es sumar el mismo bloque; dividir es repartir el total en partes iguales.",6:"Cinco problemas muy difíciles. Casi imposibles sin dibujar: busca qué barras son iguales, cuántas unidades hay y cuánto vale una.",5:"Problemas de varios pasos. Suma y diferencia: quita la diferencia y reparte en dos barras iguales. Dar para igualar: lo que sobra se reparte a medias. Fracción del resto: primero lo gastado, luego una fracción de lo que queda."};
-const pool=(w,l)=>l===4?DATA.problems.filter(p=>p.w===w&&p.l>=2).map(p=>({...p,id:p.id+"d",l:4,draw:true})):DATA.problems.filter(p=>p.w===w&&p.l===l),cnt=(w,l)=>pool(w,l).filter(p=>st.solved[p.id]).length,need=(w,l)=>Math.min(5,pool(w,l).length);
+const pool=(w,l)=>l===4?DATA.problems.filter(p=>p.w===w&&p.l>=2&&(!p.grouping||p.ans<=12)).map(p=>({...p,id:p.id+"d",l:4,draw:true})):DATA.problems.filter(p=>p.w===w&&p.l===l),cnt=(w,l)=>pool(w,l).filter(p=>st.solved[p.id]).length,need=(w,l)=>Math.min(5,pool(w,l).length);
 const PL=w=>(st.place&&st.place[w])||0,open=(w,l)=>pool(w,l).length>0&&(w===6||w===7&&(l<=PL(7)||open(5,2)&&(l===2||cnt(7,l-1)>=need(7,l-1)))||w!==7&&(l<=PL(w)||(w===5&&l===2?cnt(2,2)>=need(2,2)&&cnt(3,2)>=need(3,2):l===1||cnt(w,l-1)>=need(w,l-1))));
 const pl=(n,u,m)=>n+" "+(n===1?u:m);
 const day=d=>d.toISOString().slice(0,10);
@@ -164,6 +164,7 @@ const ficRnd=s=>()=>{s=(s*9301+49297)%233280;return s/233280};
 function ficPick(){const L=pool(FIC.w,FIC.l).slice(),r=ficRnd(FIC.seed*7919+FIC.w*31+FIC.l);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,FIC.n)}
 function ficBars(p,sol){const S0=x=>typeof x==="object"?x.v:x,q=p.rows.flatMap(r=>r.s.map(S0)).filter(x=>x==="?").length,nums=p.rows.flatMap(r=>r.s.map(S0)).filter(x=>x!=="?"),uv=q===1?p.ans:nums.length?Math.max(...nums)/2:1,V=x=>x==="?"?uv:+x,TQ=p.tot==="?"||p.rows.some(r=>r.t==="?"),lab=(x,tt)=>x==="?"?(sol&&(tt?TQ:q===1&&!TQ)?`<b class="fa">${p.ans}</b>`:"?"):x;
  if(p.fr){const f=p.fr,c=[...Array(f.d)].map((_,i)=>`<i class="${sol&&i<f.k?"sh":""}"></i>`).join("");return`<div class="fb"><div class="fbl">${sol?(typeof p.tot==="number"?p.tot:`<b class="fa">${p.ans}</b>`):(typeof p.tot==="number"?p.tot:"?")}</div><div class="fbf">${c}</div>${sol?`<div class="fbn">${f.k} de ${f.d} partes · 1 parte = ${typeof p.tot==="number"?p.tot/f.d:f.g1/f.k}</div>`:""}</div>`}
+ if(p.grouping)return `<div class="fb"><div class="fbl">${p.tot}</div><div class="fbn">${p.rows[0].s[0]} por grupo × ${lab("?")} grupos</div></div>`;
  const sums=p.rows.map(r=>r.s.reduce((a,s)=>a+V(S0(s)),0)),mx=Math.max(...sums,1),one=p.rows.length===1&&p.tot!==undefined;
  let h=one?`<div class="fr"><span class="fl">Total</span><div class="fs" style="width:${sums[0]/mx*100}%"><span>${sol?lab(p.tot,1):(typeof p.tot==="number"&&FIC.l===1?p.tot:"")}</span></div></div>`:"";
  h+=p.rows.map((r,ri)=>`<div class="fr"><span class="fl">${esc(r.l)}</span><div class="fsg" style="width:${sums[ri]/mx*100}%">${r.s.map(s=>{const v=S0(s);return`<div class="fs" style="flex:${V(v)} 1 0"><span>${sol?lab(v):FIC.l===1&&v!=="?"?v:""}</span></div>`}).join("")}</div>${r.t!==undefined?`<span class="ft">= ${sol?lab(r.t,1):(typeof r.t==="number"&&FIC.l===1?r.t:"")}</span>`:""}</div>`).join("");
@@ -442,6 +443,10 @@ else if(w===1){rows=[{l:"Partes",s:t===0?[a,b]:[b,"?"]}];if(t===0){tot="?";val=a
 else if(w===2){if(!n2)throw Error("no encuentro los nombres");if(t===0){rows=[{l:n1,s:[a]},{l:n2,s:[a,b],t:"?"}];val=a+b}else if(t===1){rows=[{l:n1,s:[a]},{l:n2,s:["?",{v:b,g:1}]}];val=a-b}else if(t===2){rows=[{l:n1,s:[b,"?"],t:a},{l:n2,s:[b]}];val=a-b}else{rows=[{l:n1,s:[a]},{l:n2,s:[a,b]}];tot="?";val=2*a+b}}
 else if(w===3){if(c==null||isNaN(c))throw Error("falta el Dato 3");const d=b,k=c;if(!(d>0)||!(k>0))throw Error("el denominador y el numerador deben ser mayores que 0");if(t===3?a%k:a%d)throw Error("el total no se reparte en partes iguales");rows=[{l:"Partes",s:[]}];if(t===0){fr={d,k,g1:"?"};tot=a;val=Math.floor(a/d)*k;nn=5}else if(t===1){fr={d,k,g2:"?"};tot=a;val=a-Math.floor(a/d)*k;nn=7}else if(t===2){fr={d,k:1,g2:"?"};tot=a;val=a-Math.floor(a/d);nn=5}else{fr={d,k,g1:a};tot="?";val=Math.floor(a/k)*d;nn=5}}
 else if(w===5){if(c==null||isNaN(c)||!(c>0))throw Error("falta el Dato 3");if(t===0){const q=/^Entre (\S+) y (\S+) tienen/.exec(tx);if(!q)throw Error("no encuentro los nombres");if((a-b)%2)throw Error("el resultado no es un entero positivo");rows=[{l:q[2],s:["?"]},{l:q[1],s:["?",b]}];tot=a;val=(a-b)/2;nn=5}else if(t===1){if(!n2)throw Error("no encuentro los nombres");rows=[{l:n1,s:[b,"?","?"],t:a},{l:n2,s:[b]}];val=(a-b)/2;nn=5}else if(t===2){if(a%b||(a-a/b)%c)throw Error("el total no se reparte en partes iguales");const x=a/b,y=(a-x)/c;rows=[{l:"Partes",s:c===2?[x,"?","?"]:[x,y,"?"]}];tot=a;val=a-x-y;nn=c===2?7:9}else return null}
+else if(w===4&&t===3){
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<1||b<1||a%b)throw Error("se necesitan grupos enteros de igual tamaño");
+ rows=[{l:"Grupo",s:[b,"?"]}];tot=a;val=a/b
+}
 else if(w===4&&b>=1&&b<=6&&t<3){if(t===0){rows=[{l:"Grupos",s:Array(b).fill(a)}];tot="?";val=a*b}else if(t===1){if(a%b)throw Error("el total no se reparte en partes iguales");rows=[{l:"Cajas",s:Array(b).fill("?")}];tot=a;val=a/b}else{const q=/de ([^\s.]+)\./.exec(tx);if(!q)throw Error("no encuentro el nombre");rows=[{l:q[1],s:[a]},{l:n1,s:Array(b).fill(a)}];tot="?";val=a*(b+1)}}
 else return null;
 if(!(val>0)||val!==Math.floor(val))throw Error("el resultado no es un entero positivo");
@@ -449,7 +454,7 @@ const nums=new Set();if(!fr)rows.forEach(rw=>rw.s.forEach(s=>{const x=typeof s==
 [tot,...rows.map(rw=>rw.t),...(fr?[fr.g1,fr.g2]:[])].forEach(x=>{if(typeof x==="number")nums.add(x)});
 let xd=[];if(+mm[2]>=25&&w<=4){const kn=new Set([...nums,a,b,...(w===3&&c?[c]:[])]);xd=[...new Set((tx.match(/(?<![\d/])\d+(?![\d/])/g)||[]).map(Number))].filter(x=>!kn.has(x)).sort((x,y)=>x-y)}
 const dd=nums.has(val+1)?val+2:val+1,p={id,w,l,t:tx,rows,ans:val,tray:[...new Set([...nums,...xd])].sort((x,y)=>x-y).concat(["?",dd]),ops:(opn||[...new Set([a,b,...(w===3||w===5?[c]:[]),...xd])].sort((x,y)=>x-y)).concat(["+","−","×","÷"]),n:nn||((w===2&&t===3)||(w===4&&t===2)?5:3),h:[h1,h2,"Prueba con: "+op.replace(/[()]/g,"")]};
-if(tot!==undefined)p.tot=tot;if(fr)p.fr=fr;if(xd.length)p.xd=xd;return p}
+if(tot!==undefined)p.tot=tot;if(w===4&&t===3)p.grouping=true;if(fr)p.fr=fr;if(xd.length)p.xd=xd;return p}
 async function importX(f){if(!f)return;const m=document.getElementById("xmsg");try{if(!window.DecompressionStream)throw Error("Este navegador no puede leer Excel; actualízalo");const buf=await f.arrayBuffer(),rows=(await readXlsx(buf)).slice(1).filter(r=>r&&r[0]),out=[],bad=[];let skip=0;
 rows.forEach(r=>{try{const p=mkProb(r);if(p)out.push(p);else skip++}catch(e){bad.push(r[0]+" ("+e.message+")")}});
 if(!out.length)throw Error("No se encontró ningún problema válido");

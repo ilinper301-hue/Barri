@@ -33,6 +33,11 @@ def convert(row):
         elif t == 1: rows = [{"l": n1, "s": [b, "?", "?"], "t": a}, {"l": n2, "s": [b]}]; val, nn = (a - b) // 2, 5
         elif t == 2:
             x = a // b; y = (a - x) // c; rows = [{"l": "Partes", "s": [x, "?", "?"] if c == 2 else [x, y, "?"]}]; tot, val, nn = a, a - x - y, (7 if c == 2 else 9)
+    elif w == 4 and t == 3:
+        if not all(isinstance(v, int) and v > 0 for v in (a, b)) or a % b:
+            raise ValueError(f"{id_}: se necesitan grupos enteros de igual tamaño")
+        rows = [{"l": "Grupo", "s": [b, "?"]}]
+        tot, val = a, a // b
     elif w == 4 and b <= 6 and t < 3:
         if t == 0: rows = [{"l": "Grupos", "s": [a] * b}]; tot, val = "?", a * b
         elif t == 1: rows = [{"l": "Cajas", "s": ["?"] * b}]; tot, val = a, a // b
@@ -63,6 +68,7 @@ def convert(row):
          "ops": (opn if w >= 6 else sorted({a, b} | ({c} if w in (3, 5) else set()) | set(xd))) + ["+", "−", "×", "÷"],
          "n": nn or (5 if (w == 2 and t == 3) or (w == 4 and t == 2) else 3), "h": [h1, h2, "Prueba con: " + op.replace("(", "").replace(")", "")]}
     if tot is not None: p["tot"] = tot
+    if w == 4 and t == 3: p["grouping"] = True
     if fr: p["fr"] = fr
     if xd: p["xd"] = xd
     return p
@@ -70,7 +76,12 @@ def convert(row):
 def main():
     ws = load_workbook(XLSX, data_only=True)["Problemas"]
     rows = [list(r[:15]) for r in ws.iter_rows(min_row=2, values_only=True) if r[0]]
-    probs = [p for p in (convert(r) for r in rows) if p]
+    probs = []
+    for row in rows:
+        problem = convert(row)
+        if problem is None:
+            raise ValueError(f"{row[0]}: falta modelo de barras")
+        probs.append(problem)
     data_js = "\nconst DATA=" + json.dumps({"problems": probs}, ensure_ascii=False) + ";\n\n"
     (R / "tests").mkdir(exist_ok=True); (R / "tests" / "rows.json").write_text(json.dumps(rows, ensure_ascii=False))
     tpl = (R / "src" / "index.template.html").read_text()

@@ -71,3 +71,4 @@ Reglas: trabaja en src/ y data/, compila `python3 tools/build.py`, prueba con `b
 - [18/11 13:08] 5-6: tests/v131.js + pad.js adaptado; batería completa OK; v1.31.0 (barri-pwa-38); CONTEXT §10u, PLAN fase 4 hecha
 - [18/11 13:13] Fase 5 hecha: álbum en lista, contadores, bloqueo; v1.32.0
 - [18/11 13:35] Fase 6 hecha: v1.33.0, batería OK
+- [18/12 18:31] v1.34.0 preparada localmente (barri-pwa-41). Agrupamiento en M4, 363 problemas, 212 variantes de dibujo, 472 verificaciones de maquetación. 30 grupos de pruebas validados por etapas. Pendiente de publicación.
