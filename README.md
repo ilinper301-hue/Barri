@@ -12,6 +12,11 @@ App web educativa para niños de 6 a 12 años: resolver problemas con el **model
 - **Cuenta docente (opcional):** con tu cuenta de Google y tu propio proyecto de Firebase, el aula se sincroniza entre dispositivos.
 - **Privacidad:** sin cuenta, los datos se guardan solo en el dispositivo; hay copia de seguridad con un toque. Con cuenta, se guardan en tu Firebase y solo tú puedes leerlos.
 
+## Repaso personalizado
+Si un alumno usa pistas o comete un error, el problema queda disponible en **Repasar**. Cada tanda incluye hasta cinco ejercicios, empezando por los más atrasados. Al resolverlos sin ayuda se programan repasos a intervalos de 1, 3, 7 y 14 días. Un nuevo error o pista reinicia el ciclo. Practicar antes de la fecha prevista sin ayuda mantiene la fecha.
+
+En **Zona del tutor → Progreso** se indica el motivo de los repasos pendientes o cuándo toca el siguiente. El calendario se reconstruye con los últimos 500 intentos del perfil y el banco de problemas activo.
+
 ## Archivos
 | Archivo | Para qué sirve |
 |---|---|

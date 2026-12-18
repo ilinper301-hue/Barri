@@ -19,6 +19,7 @@ run(){ echo "== $1 =="; shift; timeout 280 "$@" 2>&1 | tail -${TAILN:-12}; }
 run "lógica del motor (363 problemas, dibujo, lecciones)" node logic.js
 run "conversor Excel->problemas (idéntico al banco)" node mkprob.js
 run "división por agrupamiento en móvil y tableta" node grouping.js
+run "repaso personalizado" node review.js
 run "navegación y destinos de la pantalla de inicio" node nav.js
 run "maquetación sin saltos de línea (4 anchos)" node layout.js
 run "animación de inicio" node splash.js

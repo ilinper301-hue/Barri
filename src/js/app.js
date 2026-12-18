@@ -1,7 +1,7 @@
 
 const ORIG=DATA.problems;
 // Barri: navegación, progreso, álbum y zona de adultos. El juego (4 pasos) vive en game.js
-const KEY="barri.v1",VER="1.34.0 · 18 dic 2026",DEF=()=>({name:"",stars:0,solved:{},log:[],days:[],acc:"casco",theme:"",set:{dur:15,voice:""},bank:null,bankFile:null,notes:"",ap:{},place:{},cur:"p1",profs:{},rol:"doc",pin:""});
+const KEY="barri.v1",VER="1.35.0 · 18 dic 2026",DEF=()=>({name:"",stars:0,solved:{},log:[],days:[],acc:"casco",theme:"",set:{dur:15,voice:""},bank:null,bankFile:null,notes:"",ap:{},place:{},cur:"p1",profs:{},rol:"doc",pin:""});
 let st;try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
 const theme=()=>{if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;if(st.ap&&st.ap.cb)document.documentElement.dataset.cb="1";else delete document.documentElement.dataset.cb;tcol()};
 /* v1.27: las barras del sistema (estado y navegación) toman el color del fondo de la pantalla actual */
@@ -51,7 +51,50 @@ const sc=(i,v,l)=>{const m=/^(\d+) (\S+)$/.exec(String(v));return `<div class="s
 const bubs=t=>`<div class="bub">${mas(64)}<p>${t}</p></div>`;
 const minsToday=()=>{const t=new Date().setHours(0,0,0,0);return Math.round(st.log.filter(x=>x.ts>=t).reduce((s,x)=>s+(x.dt||0),0)/6e4)};
 function wk(){const m=[0,0,0,0,0,0,0],d=new Date(),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7).getTime();st.log.forEach(x=>{const i=Math.floor((x.ts-mon)/864e5);if(x.ts>=mon&&i<7)m[i]+=(x.dt||0)/6e4});return m}
-function review(){const l={};st.log.forEach(x=>l[x.id]=x);return Object.values(l).filter(x=>x.errs>0).map(x=>(x.id.endsWith("d")?pool(x.w,4):DATA.problems).find(p=>p.id===x.id)).filter(Boolean)}
+// Derivar el plan del historial permite restaurar copias y cambiar de alumno
+// sin guardar otra cola que pudiera quedar desactualizada.
+const REVIEW_DAYS=[1,3,7,14];
+function reviewDay(ts){
+ const d=new Date(ts);
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
+}
+function reviewPlan(now=Date.now()){
+ const today=reviewDay(now), pending=new Map(), draws=new Map();
+ const bank=new Map(DATA.problems.map(p=>[p.id,p]));
+ const attempts=st.log.filter(x=>typeof x.id==="string"&&!x.sp).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0));
+ for(const x of attempts){
+  let p=bank.get(x.id);
+  if(!p&&x.id.endsWith("d")){
+   const base=bank.get(x.id.slice(0,-1));
+   if(!base)continue;
+   if(!draws.has(base.w))draws.set(base.w,new Map(pool(base.w,4).map(q=>[q.id,q])));
+   p=draws.get(base.w).get(x.id)
+  }
+  if(!p)continue;
+  const prev=pending.get(p.id), day=x.ts>0&&x.ts<4e12?reviewDay(+x.ts):today;
+  if(x.errs>0||x.hints>0){
+   pending.set(p.id,{p,due:day,stage:-1,reason:x.errs>0?"error":"hint"});
+  }else if(prev&&day>=prev.due){
+   // Adelantar un ejercicio no salta intervalos de consolidación.
+   const stage=prev.stage+1;
+   if(stage===REVIEW_DAYS.length)pending.delete(p.id);
+   else pending.set(p.id,{p,due:day+REVIEW_DAYS[stage],stage,reason:"spaced"})
+  }
+ }
+ const rank={error:0,hint:1,spaced:2}, list=[...pending.values()];
+ const due=list.filter(q=>q.due<=today).sort((a,b)=>a.due-b.due||rank[a.reason]-rank[b.reason]);
+ const next=Math.min(...list.filter(q=>q.due>today).map(q=>q.due-today));
+ return {due,next}
+}
+function review(){return reviewPlan().due.map(q=>q.p)}
+function reviewSummary({due,next}){
+ if(!due.length)return Number.isFinite(next)?(next===1?"Próximo repaso mañana":"Próximo repaso en "+next+" días"):"Sin repasos pendientes";
+ const labels={error:"errores",hint:"pistas",spaced:"repaso espaciado"};
+ return Object.keys(labels).map(k=>{
+  const n=due.filter(q=>q.reason===k).length;
+  return n?labels[k]+" ("+n+")":""
+ }).filter(Boolean).join(" · ")
+}
 const dl=(n,t,ty)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),slug=s=>(String(s||"alumno").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"_").replace(/^_|_$/g,"")||"alumno").toLowerCase();
 const lvTxt=()=>{const[w,l]=nextLv();return WN[w]+" · N"+l},wkMin=()=>Math.round(wk().reduce((s,x)=>s+x,0)),lastAct=()=>[...st.days].sort().pop()||"",monT=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7).getTime()};
@@ -106,7 +149,7 @@ function tzSub(k){
  if(k==="album"){const t=tiers().filter(b=>b.lv);return SUBH("Progreso")+LH(`Insignias · ${t.length} de ${BD.length}`)+(t.length?LST(t.map(b=>ROW({av:`<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">${IC[b.i]}</svg>`,t:b.n,s:b.d||"",v:TN[b.lv]})).join("")):NOTE("Aún sin insignias."))}
  return""}
 function tzP(){if(cx.sub)return tzSub(cx.sub);
- const[w,l]=nextLv(),LD=LADDER(),ix=Math.max(0,LD.findIndex(a=>a[0]===w&&a[1]===l)),done=LD.filter(([a,b])=>cnt(a,b)>=need(a,b)).length,tot=DATA.problems.length,sv=Object.keys(st.solved).length,L=st.log,wm=wk(),mx=Math.max(1,...wm),wkm=Math.round(wm.reduce((s,x)=>s+x,0)),sk=streak(),rv=review().length,
+ const[w,l]=nextLv(),LD=LADDER(),ix=Math.max(0,LD.findIndex(a=>a[0]===w&&a[1]===l)),done=LD.filter(([a,b])=>cnt(a,b)>=need(a,b)).length,tot=DATA.problems.length,sv=Object.keys(st.solved).length,L=st.log,wm=wk(),mx=Math.max(1,...wm),wkm=Math.round(wm.reduce((s,x)=>s+x,0)),sk=streak(),plan=reviewPlan(),rv=plan.due.length,
   hard=hardW(),R=misRep().slice(0,3),t=tiers().filter(b=>b.lv).length,L20=L.slice(-20),ok20=L20.length>=5?Math.round(L20.filter(x=>!x.errs).length/L20.length*100):null,hn=L20.length>=5?Math.round(L20.filter(x=>x.hints).length/L20.length*100):null,cp=comp(),hasC=[...cp.proc,...cp.cont].some(a=>a[1]!==null),pc=Math.round(ix/Math.max(1,LD.length)*100),
   sa=(b,s)=>`<div><b>${b}</b><span>${s}</span></div>`;
  const top=`<div class="pv"><b>Nivel ${ix+1} de ${LD.length} · ${WN[w]} ${l}</b><span>${done} ${done===1?"superado":"superados"}</span></div><div class="bar pvb"><i style="width:${Math.max(pc,3)}%"></i></div><p class="pvs">${NM[l]} · ${pl(sv,"problema resuelto","problemas resueltos")} de ${tot}</p>
@@ -114,7 +157,7 @@ function tzP(){if(cx.sub)return tzSub(cx.sub);
 <div class="pwk" aria-label="Minutos de uso esta semana">${wm.map((m,i)=>`<div title="${Math.round(m)} min"><i class="${m>=0.5?"on":""}" style="height:${m>=0.5?Math.max(6,Math.round(m/mx*34)):4}px"></i><span>${"LMXJVSD"[i]}</span></div>`).join("")}</div>
 `;
  const pal=hard.length||R.length?`<div class="pal palr"><b>Le cuesta</b>${hard.length?`<div class="chips">${hard.map(a=>`<button class="cp" data-go="adv" data-w="${a[0]}">${WN[a[0]]} · ${a[2]} %</button>`).join("")}</div>`:""}${R.length?`<p class="lnote" style="margin:8px 0 0">Errores típicos: ${R.map(r=>esc(r.t[0])+" ("+r.n+")").join(" · ")}</p>`:""}<p class="lnote" style="margin:6px 0 0">${hard.length?"Toca un mundo para practicarlo. %: problemas sin errores. ":""}Son señales, no un diagnóstico.</p></div>`:"";
- const rvr=ROW({i:"refresh",t:rv?"Repasar ahora":"Repasos al día",s:"Problemas que conviene repasar",v:rv||"",on:rv?'data-rev="1"':""}),
+ const rvr=ROW({i:"refresh",t:rv?"Repasar ahora":"Repasos al día",s:reviewSummary(plan),v:rv||"",on:rv?'data-rev="1"':""}),
   evr=ROW({i:"target",t:"Evaluación inicial",s:"Decide dónde empieza cada mundo",v:Object.keys(st.place||{}).length?"Hecha":"",on:'data-act="eval"'}),
   mapr=ROW({i:"map",t:"Mapa de mundos",s:"Todo desbloqueado para elegir",on:'data-go="adv" data-tutor="1"'}),
   ind=(ok20!==null?ROW({i:"check",t:"Sin errores",s:"Últimos "+L20.length+" problemas",v:ok20+" %"}):"")+(hn!==null&&hn>0?ROW({i:"bulb",t:"Con pistas",s:"Últimos "+L20.length+" problemas",v:hn+" %"}):"")+(R.length?ROW({i:"info",t:"Errores típicos",s:"Qué falla y cómo ayudar",v:misRep().length,on:'data-sub="mis"'}):"")+(hasC&&!FAM()?ROW({i:"chart",t:"Competencias",s:"Proceso y contenidos",on:'data-sub="comp"'}):"")+(t?ROW({i:"award",t:"Insignias",v:t+" de "+BD.length,on:'data-sub="album"'}):"")+(L.length?ROW({i:"book",t:"Problemas jugados",v:L.length}):"");
@@ -207,7 +250,7 @@ return `<div class="pj">${head}<div class="pjn"><button class="sb" data-pj="prev
 <div class="pjb"><span class="dots">${PJS.map((_,j)=>`<i class="${j<=k?"f":""}"></i>`).join("")}</span><button class="sb" data-pj="back"${k?"":" disabled"}>Atrás</button><button class="sb p" data-pj="step">${k<4?PJS[k+1]+" ▶":"Ocultar todo"}</button></div></div>`},
  profiles(){const R=roster(),dc=!FAM();return`<div class="pf">`+bar()+ih("home","Inicio")+`<h2 class="ttl2">¿Quién juega?</h2><div class="menu">${dc?`<button class="pbtn md${MD()?" cur":""}" data-pid="md"><i>🎓</i><div><b>Modo Docente</b><span>Para toda la clase · todo desbloqueado · no guarda progreso</span></div></button>`:""}${R.map(([id,o])=>`<button class="pbtn${id===st.cur?" cur":""}" data-pid="${id}"><span class="av2">${esc([...(o.name||"A")][0].toUpperCase())}</span><div><b>${esc(o.name||"Alumno")}</b><span>${asStu(o,()=>lvTxt()+" · "+pl(st.stars,"estrella","estrellas"))}</span></div></button>`).join("")}</div><div class="sec"><h3>Nuevo perfil</h3><span class="mut">Nombre de pila o alias.</span><div class="sel"><input id="nn" placeholder="Nombre" maxlength="30" autocomplete="off"><button class="sb p" data-act="addp2" disabled>Crear perfil</button></div></div></div>`},
 home(){const[w,l]=nextLv(),rv=review().length,mt=minsToday(),hero=MD()?lc("hero","map","Mapa de mundos","Todos los niveles abiertos",'data-go="adv" data-tutor="1"'):lc("hero","play","Aventuras",`Seguimos con ${WN[w]}, nivel ${l}`,`data-play="${w},${l}"`);
-return `<div class="hm">`+bar()+`<div class="hmc"><div class="hml"><div class="gr">${mas(88)}<div class="gt"><h2 class="hi">¡Hola${st.name?", "+esc(st.name):""}!</h2><p>${MD()?"Modo docente · no se guarda progreso":"¿Seguimos aprendiendo?"}</p></div></div>`+(durOf()&&mt>=durOf()?`<div class="note">Hoy ya llevas ${pl(mt,"minuto","minutos")}. ¡Buen trabajo, descansa un poco!</div>`:"")+hero+`</div><div class="hmr">`+(MD()?lc("","screen","Proyectar en clase","Problema en grande, paso a paso",'data-go="proj"'):"")+(rv?lc("","refresh","Repasar",pl(rv,"problema","problemas")+" por repasar",'data-rev="1"'):"")+lc("","mix","Mezcla","De todos los mundos",'data-mix="1"')+lc("","learn","Aprender","Cómo funcionan las barras",'data-go="learn"')+(MD()?lc("","blocks","Fichas para imprimir","Problemas con barras y soluciones",'data-act="fic"'):`<div class="row2 hrow"><button class="hc" data-go="album">${ic("album",22)}<span>Mi álbum</span></button><button class="hc" data-go="adv">${ic("map",22)}<span>Mapa de mundos</span></button></div>`)+`<button class="tut" data-go="gate">${ic("lock",20)}<span>Zona del tutor</span></button></div></div></div>`},
+return `<div class="hm">`+bar()+`<div class="hmc"><div class="hml"><div class="gr">${mas(88)}<div class="gt"><h2 class="hi">¡Hola${st.name?", "+esc(st.name):""}!</h2><p>${MD()?"Modo docente · no se guarda progreso":"¿Seguimos aprendiendo?"}</p></div></div>`+(durOf()&&mt>=durOf()?`<div class="note">Hoy ya llevas ${pl(mt,"minuto","minutos")}. ¡Buen trabajo, descansa un poco!</div>`:"")+hero+`</div><div class="hmr">`+(MD()?lc("","screen","Proyectar en clase","Problema en grande, paso a paso",'data-go="proj"'):"")+(rv?lc("","refresh","Repasar",pl(Math.min(5,rv),"problema","problemas")+" hoy",'data-rev="1"'):"")+lc("","mix","Mezcla","De todos los mundos",'data-mix="1"')+lc("","learn","Aprender","Cómo funcionan las barras",'data-go="learn"')+(MD()?lc("","blocks","Fichas para imprimir","Problemas con barras y soluciones",'data-act="fic"'):`<div class="row2 hrow"><button class="hc" data-go="album">${ic("album",22)}<span>Mi álbum</span></button><button class="hc" data-go="adv">${ic("map",22)}<span>Mapa de mundos</span></button></div>`)+`<button class="tut" data-go="gate">${ic("lock",20)}<span>Zona del tutor</span></button></div></div></div>`},
 learn(){return ih("home","Inicio")+'<h2 class="ttl2">Aprender</h2>'+WS.map(w=>lc("lw","learn",WN[w],pool(w,1).length?"Ver cómo se hace":"Leer la explicación",`data-go="les" data-w="${w}" style="--wc:${WC[w]}" data-wi="${WI[w]}""`)).join("")},
 les(){const w=cx.w,p=LS.p;if(!p)return ih("learn","Aprender")+`<h2 class="ttl2">${WN[w]}</h2><div class="card tx">${EX[w]}</div>`;const fr=LS.f[LS.k],op=p.h[2].replace("Prueba con: ","");S.fill={};S.sh={};S.done=!!fr.done;S.bad={};S.lh={};(fr.hid||[]).forEach(k=>S.lh[k]=1);S.lk=fr.lk||null;for(let i=0;i<(fr.sh||0);i++)S.sh[i]=true;
 return ih("learn","Aprender")+`<h2 class="ttl2">${WN[w]}</h2><div class="card tx">${p.t}</div><div class="card">${model(p,false)}</div>`+(fr.op?`<div class="ex">${op}${fr.done?" = "+p.ans:""}</div>`:"")+bubs(fr.t)+`<div class="dots ld" style="justify-content:center">${LS.f.map((_,i)=>`<i class="${i<=LS.k?"f":""}"></i>`).join("")}</div><div class="dock"><div class="row2"><button class="sb" data-l="prev" aria-label="Anterior">⏮</button><button class="sb p" data-l="play" aria-label="Reproducir o pausar">${LS.play?"⏸":"▶"}</button><button class="sb" data-l="next" aria-label="Siguiente">⏭</button><button class="sb" data-l="snd" aria-label="Voz">${LS.snd?"🔊":"🔈"}</button></div><button class="bt" data-play="${w},1">Probar yo</button></div>`},
@@ -238,7 +281,7 @@ Object.keys(B).forEach(w=>{const L=rnd(B[w]);B[w]=L.filter(x=>!st.solved[x.id]).
 while(out.length<n){const ws=rnd(Object.keys(B).filter(w=>B[w].length));if(!ws.length)break;const w=ws.find(x=>x!==last)||ws[0];out.push(B[w].shift());last=w}return out}
 const ptype=p=>Math.floor((+p.id.replace(/d$/,"").slice(-2)-1)/3)%4;
 function dif(p){const v=[p.ans];p.rows.forEach(r=>{r.s.forEach(s=>{const x=typeof s==="object"?s.v:s;if(x!=="?")v.push(+x)});if(typeof r.t==="number")v.push(r.t)});if(typeof p.tot==="number")v.push(p.tot);if(p.fr)v.push(p.fr.d*3);return Math.max(...v)+(p.n>3?40:0)+(p.n>5?40:0)}
-function skill(w,l){const X=st.log.filter(x=>x.w===w&&x.l===l).slice(-6);if(X.length<2)return null;return X.reduce((s,x)=>s+(x.errs?x.errs>=3?0:.5:1),0)/X.length}
+function skill(w,l){const X=st.log.filter(x=>x.w===w&&x.l===l).slice(-6);if(X.length<2)return null;return X.reduce((s,x)=>s+(x.errs>=3||x.hints>=2?0:(x.errs||x.hints) ? 0.5 : 1),0)/X.length}
 let ADP=null,EVL=null;
 /* v1.18 · Cuenta docente: Firebase (entrar con Google) + Firestore. Un documento por alumno (barri/{uid}/stu/{id}) y otro con los ajustes (barri/{uid}).
    Gana el más reciente (mt por alumno, gmt para ajustes); los borrados viajan en «del». La configuración del proyecto se pega en la app. */

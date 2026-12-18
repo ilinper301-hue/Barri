@@ -9,7 +9,7 @@ Tras cada paso: `python3 tools/ck.py "qué se hizo"` (1 línea). Al empezar una 
 (vacío)
 
 ## Estado de entrega
-- Versión publicada: **1.33.0** (caché barri-pwa-40). Desde el 13/11/2026 este repositorio contiene fuente + app publicada; flujo en `CLAUDE.md`, plan de mejoras por fases en `PLAN-BARRI.md` (fases 0-6 hechas; siguiente: fase 7 (opcional, Opus)).
+- Versión de entrega: **1.35.0** (caché barri-pwa-42). Desde el 13/11/2026 este repositorio contiene fuente + app publicada; flujo en `CLAUDE.md`, plan de mejoras por fases en `PLAN-BARRI.md` (fases 0-6 hechas; siguiente: fase 7 (opcional, Opus)).
 - Pendiente de que el usuario pruebe: sincronización real con Firebase y piloto con alumnos.
 - Aviso: la sección «Relevo para Sonnet» de abajo es histórica (v1.13) y ya está hecha.
 
@@ -72,3 +72,4 @@ Reglas: trabaja en src/ y data/, compila `python3 tools/build.py`, prueba con `b
 - [18/11 13:13] Fase 5 hecha: álbum en lista, contadores, bloqueo; v1.32.0
 - [18/11 13:35] Fase 6 hecha: v1.33.0, batería OK
 - [18/12 18:31] v1.34.0 preparada localmente (barri-pwa-41). Agrupamiento en M4, 363 problemas, 212 variantes de dibujo, 472 verificaciones de maquetación. 30 grupos de pruebas validados por etapas. Pendiente de publicación.
+- [18/12 19:05] 1.35.0 · Repaso por errores y pistas, intervalos de 1, 3, 7 y 14 días. 30 grupos de pruebas y nuevo grupo de repaso validados por etapas.
