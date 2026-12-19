@@ -12,6 +12,11 @@ App web educativa para niños de 6 a 12 años: resolver problemas con el **model
 - **Cuenta docente (opcional):** con tu cuenta de Google y tu propio proyecto de Firebase, el aula se sincroniza entre dispositivos.
 - **Privacidad:** sin cuenta, los datos se guardan solo en el dispositivo; hay copia de seguridad con un toque. Con cuenta, se guardan en tu Firebase y solo tú puedes leerlos.
 
+## Mi misión de hoy
+La tarjeta morada del inicio propone cinco problemas por defecto. Combina repasos pendientes con práctica y, según los resultados recientes, uno o dos retos. El primer recorrido de suma y resta incluye un ejemplo. Si se interrumpe la misión, **Continuar** recupera el ejercicio en el mismo dispositivo durante ese día. Al terminar se puede seguir practicando libremente.
+
+En **Zona del tutor → Alumno → Mi misión de hoy** se pueden elegir 3, 5 o 7 problemas, fijar un tiempo orientativo de 5, 10 o 15 minutos, elegir el mundo, quitar el reto o desactivar la misión. El tiempo es un recordatorio de descanso. El borrador del ejercicio en curso se guarda solo en el dispositivo.
+
 ## Repaso personalizado
 Si un alumno usa pistas o comete un error, el problema queda disponible en **Repasar**. Cada tanda incluye hasta cinco ejercicios, empezando por los más atrasados. Al resolverlos sin ayuda se programan repasos a intervalos de 1, 3, 7 y 14 días. Un nuevo error o pista reinicia el ciclo. Practicar antes de la fecha prevista sin ayuda mantiene la fecha.
 

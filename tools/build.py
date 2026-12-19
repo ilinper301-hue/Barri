@@ -88,7 +88,7 @@ def main():
     html = (tpl.replace("{{CSS}}", (R / "src/css/styles.css").read_text())
                .replace("{{DATA_JS}}", data_js)
                .replace("{{GAME_JS}}", (R / "src/js/game.js").read_text())
-               .replace("{{APP_JS}}", (R / "src/js/app.js").read_text()))
+               .replace("{{APP_JS}}", (R / "src/js/mission.js").read_text() + "\n" + (R / "src/js/app.js").read_text()))
     (R / "dist").mkdir(exist_ok=True); (R / "dist" / "index.html").write_text(html)
     shutil.copy(XLSX, R / "dist" / "banco_problemas.xlsx")
     for f in (R / "src" / "pwa").iterdir(): shutil.copy(f, R / "dist" / f.name)

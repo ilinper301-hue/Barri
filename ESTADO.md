@@ -9,7 +9,7 @@ Tras cada paso: `python3 tools/ck.py "qué se hizo"` (1 línea). Al empezar una 
 (vacío)
 
 ## Estado de entrega
-- Versión de entrega: **1.35.0** (caché barri-pwa-42). Desde el 13/11/2026 este repositorio contiene fuente + app publicada; flujo en `CLAUDE.md`, plan de mejoras por fases en `PLAN-BARRI.md` (fases 0-6 hechas; siguiente: fase 7 (opcional, Opus)).
+- Versión de entrega: **1.36.0** (caché barri-pwa-43). Desde el 13/11/2026 este repositorio contiene fuente + app publicada; flujo en `CLAUDE.md`, plan de mejoras por fases en `PLAN-BARRI.md` (fases 0-6 hechas; siguiente: fase 7 (opcional, Opus)).
 - Pendiente de que el usuario pruebe: sincronización real con Firebase y piloto con alumnos.
 - Aviso: la sección «Relevo para Sonnet» de abajo es histórica (v1.13) y ya está hecha.
 
@@ -73,3 +73,6 @@ Reglas: trabaja en src/ y data/, compila `python3 tools/build.py`, prueba con `b
 - [18/11 13:35] Fase 6 hecha: v1.33.0, batería OK
 - [18/12 18:31] v1.34.0 preparada localmente (barri-pwa-41). Agrupamiento en M4, 363 problemas, 212 variantes de dibujo, 472 verificaciones de maquetación. 30 grupos de pruebas validados por etapas. Pendiente de publicación.
 - [18/12 19:05] 1.35.0 · Repaso por errores y pistas, intervalos de 1, 3, 7 y 14 días. 30 grupos de pruebas y nuevo grupo de repaso validados por etapas.
+- [19/12 11:36] 1.36.0 preparada localmente (barri-pwa-43). Inicio inspirado en Calculi, misiones por alumno y reanudación. 31 grupos existentes y prueba nueva de misiones validados por etapas. Sin publicar.
+- [19/12 11:55] 1.36.0 · Inicio con morado de Bloquito, naranja para acciones y barras decorativas. Revisado en claro y oscuro, misión y controles táctiles correctos.
+- [19/12 11:57] Entrega 1.36.0 en main con misiones diarias y diseño morado y naranja.
